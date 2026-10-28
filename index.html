@@ -7,9 +7,9 @@
 <meta name="description" content="Encontre, edite em lote e agende seus vídeos para o Instagram em um só painel, direto do navegador. Sem instalar nada.">
 <style>
   :root{
-    --bg:#0e1020; --bg2:#15182e; --card:#1b1f3a; --line:#2a2f52;
-    --ink:#f4f5ff; --muted:#a6abcf; --brand:#7c5cff; --brand2:#2fd4c4;
-    --ok:#2fd49a; --warn:#ff7a7a; --radius:16px; --max:1120px;
+    --bg:#f3ece0; --bg2:#ece3d3; --card:#fbf7f0; --line:#e4d9c6;
+    --ink:#3b2f26; --muted:#8a7a68; --brand:#d97745; --brand2:#b5623a;
+    --ok:#3a9d6e; --warn:#c0564a; --radius:16px; --max:1120px;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -19,7 +19,7 @@
   .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
   .btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;
     font-weight:700;font-size:15px;padding:13px 20px;border-radius:12px;transition:.15s}
-  .btn-main{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#0b0d1a}
+  .btn-main{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
   .btn-main:hover{transform:translateY(-1px)}
   .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
   .btn-ghost:hover{border-color:var(--brand)}
@@ -28,7 +28,7 @@
     padding:5px 11px;border-radius:999px}
 
   /* NAV */
-  header{position:sticky;top:0;z-index:50;background:rgba(14,16,32,.82);
+  header{position:sticky;top:0;z-index:50;background:rgba(243,236,224,.85);
     backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   nav{display:flex;align-items:center;justify-content:space-between;height:66px}
   .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px}
@@ -68,7 +68,7 @@
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
   .feature{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
   .feature .ico{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;
-    font-size:22px;background:rgba(124,92,255,.15);margin-bottom:14px}
+    font-size:22px;background:rgba(217,119,69,.14);margin-bottom:14px}
   .feature h3{margin:0 0 8px;font-size:19px}
   .feature p{margin:0;color:var(--muted);font-size:15px}
 
@@ -90,7 +90,7 @@
   .plan{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;position:relative}
   .plan.pop{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
   .plan .badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
-    background:var(--brand);color:#0b0d1a;font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px}
+    background:var(--brand);color:#fff;font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px}
   .plan h3{margin:0 0 4px;font-size:17px}
   .plan .price{font-size:34px;font-weight:800;margin:10px 0 2px}
   .plan .price small{font-size:15px;color:var(--muted);font-weight:600}
@@ -110,7 +110,7 @@
   details .ans{padding:0 20px 18px;color:var(--muted)}
 
   /* CTA final + footer */
-  .final{text-align:center;background:linear-gradient(135deg,rgba(124,92,255,.14),rgba(47,212,196,.1));
+  .final{text-align:center;background:linear-gradient(135deg,rgba(217,119,69,.16),rgba(181,98,58,.1));
     border:1px solid var(--line);border-radius:22px;padding:48px 24px;margin:20px 0}
   .final h2{font-size:clamp(24px,4vw,34px);margin:0 0 10px}
   .final p{color:var(--muted);margin:0 0 22px}
@@ -271,8 +271,8 @@
       <div class="plan pop">
         <span class="badge">Mais popular</span>
         <h3>Start</h3>
-        <div class="price">R$ 59,90 <small>/ mês</small></div>
-        <div class="note">ou R$ 56,90 no Pix · menos de R$ 2,00 por dia</div>
+        <div class="price">R$ 97 <small>/ mês</small></div>
+        <div class="note">ou R$ 92,15 no Pix · cerca de R$ 3,20 por dia</div>
         <ul>
           <li>2 perfis sociais</li>
           <li>100 vídeos por mês</li>
@@ -283,8 +283,8 @@
       </div>
       <div class="plan">
         <h3>Pro</h3>
-        <div class="price">R$ — <small>/ mês</small></div>
-        <div class="note">Defina o valor e os limites deste plano.</div>
+        <div class="price">R$ 197 <small>/ mês</small></div>
+        <div class="note">ou R$ 187,15 no Pix · ajuste os limites como quiser</div>
         <ul>
           <li>Mais perfis sociais</li>
           <li>Volume maior de vídeos</li>
