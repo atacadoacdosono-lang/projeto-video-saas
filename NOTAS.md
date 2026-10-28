@@ -18,8 +18,10 @@ de funções é:
 
 ## Roteiro sugerido
 
-- [x] **Vitrine** (página de vendas) — feito em `index.html`.
-- [ ] Definir marca (nome, cores, logo) e aplicar na vitrine.
+- [x] **Vitrine** feita (index.html)
+- [x] **Marca** definida: ReelFlow
+- [x] **Painel (maquete funcional)** feito (painel.html): navegação + fluxo importar→momentos→cortes→legendas→agenda, dados de exemplo
+- [ ] Conectar o motor real por etapas (download, IA de momentos, corte, legenda, publicação)
 - [ ] Cadastro de interessados (capturar e-mail) — validar demanda antes de construir.
 - [ ] Pagamento/assinatura (ex.: Mercado Pago, Stripe) ligado aos botões.
 - [ ] Painel logado (a parte grande): escolher a tecnologia (provável Next.js).

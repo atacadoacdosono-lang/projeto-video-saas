@@ -1,4 +1,4 @@
-# Projeto Vídeo SaaS (nome provisório: AutoReels)
+# Projeto Vídeo SaaS (ReelFlow)
 
 Ferramenta de assinatura para **baixar, editar em lote e agendar vídeos** para o
 Instagram, pelo navegador. Produto **original**, inspirado na ideia de ferramentas
@@ -15,7 +15,7 @@ Dê dois cliques em `index.html`. Ela abre no seu navegador.
 
 ## O que ainda falta (ver `NOTAS.md`)
 
-1. Trocar o nome provisório "AutoReels" pela marca de verdade.
+1. Marca definida: ReelFlow — "Seu conteúdo. Em fluxo automático."
 2. Ligar os botões a um cadastro / pagamento reais.
 3. Construir o painel (área logada): download, editor em lote, agendamento.
 4. Integração oficial com a API da Meta para publicar no Instagram.
