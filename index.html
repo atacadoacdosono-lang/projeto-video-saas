@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoReels — baixe, edite e publique seus vídeos no automático</title>
+<meta name="description" content="Encontre, edite em lote e agende seus vídeos para o Instagram em um só painel, direto do navegador. Sem instalar nada.">
+<style>
+  :root{
+    --bg:#0e1020; --bg2:#15182e; --card:#1b1f3a; --line:#2a2f52;
+    --ink:#f4f5ff; --muted:#a6abcf; --brand:#7c5cff; --brand2:#2fd4c4;
+    --ok:#2fd49a; --warn:#ff7a7a; --radius:16px; --max:1120px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;
+    font-weight:700;font-size:15px;padding:13px 20px;border-radius:12px;transition:.15s}
+  .btn-main{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#0b0d1a}
+  .btn-main:hover{transform:translateY(-1px)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--brand)}
+  .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--brand2);background:rgba(47,212,196,.1);
+    padding:5px 11px;border-radius:999px}
+
+  /* NAV */
+  header{position:sticky;top:0;z-index:50;background:rgba(14,16,32,.82);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav{display:flex;align-items:center;justify-content:space-between;height:66px}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px}
+  .logo .dot{width:26px;height:26px;border-radius:8px;
+    background:linear-gradient(135deg,var(--brand),var(--brand2))}
+  .navlinks{display:flex;gap:26px;align-items:center}
+  .navlinks a{color:var(--muted);font-weight:600;font-size:15px}
+  .navlinks a:hover{color:var(--ink)}
+  .navcta{display:flex;gap:12px;align-items:center}
+  .burger{display:none;background:none;border:0;color:var(--ink);font-size:26px;cursor:pointer}
+
+  /* HERO */
+  .hero{padding:72px 0 40px;text-align:center}
+  .hero h1{font-size:clamp(30px,6vw,56px);line-height:1.08;margin:18px auto;max-width:800px;
+    letter-spacing:-.02em}
+  .hero h1 b{background:linear-gradient(135deg,var(--brand),var(--brand2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.sub{font-size:clamp(16px,2.4vw,20px);color:var(--muted);max-width:640px;margin:0 auto 26px}
+  .hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .trust{margin-top:22px;color:var(--muted);font-size:14px;display:flex;gap:18px;
+    justify-content:center;flex-wrap:wrap}
+  .trust span{display:inline-flex;align-items:center;gap:6px}
+
+  /* chips mock */
+  .mock{margin:44px auto 0;max-width:960px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;text-align:left}
+  .chip .big{font-size:26px;font-weight:800}
+  .chip small{color:var(--muted)}
+
+  /* SECTIONS */
+  section.block{padding:64px 0;border-top:1px solid var(--line)}
+  .head{text-align:center;max-width:680px;margin:0 auto 42px}
+  .head h2{font-size:clamp(24px,4vw,38px);margin:12px 0;letter-spacing:-.02em}
+  .head p{color:var(--muted);font-size:17px;margin:0}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .feature{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .feature .ico{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;
+    font-size:22px;background:rgba(124,92,255,.15);margin-bottom:14px}
+  .feature h3{margin:0 0 8px;font-size:19px}
+  .feature p{margin:0;color:var(--muted);font-size:15px}
+
+  /* antes x depois */
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .col{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .col.bad{border-color:rgba(255,122,122,.35)}
+  .col.good{border-color:rgba(47,212,154,.4)}
+  .col h3{margin:0 0 16px;font-size:18px}
+  .col ul{margin:0;padding:0;list-style:none}
+  .col li{padding:9px 0 9px 28px;position:relative;color:var(--muted);font-size:15px;border-top:1px solid var(--line)}
+  .col li:first-child{border-top:0}
+  .col.bad li::before{content:"✕";position:absolute;left:0;color:var(--warn);font-weight:700}
+  .col.good li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:700}
+  .col.good li{color:var(--ink)}
+
+  /* PREÇOS */
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+  .plan{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;position:relative}
+  .plan.pop{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+  .plan .badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+    background:var(--brand);color:#0b0d1a;font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px}
+  .plan h3{margin:0 0 4px;font-size:17px}
+  .plan .price{font-size:34px;font-weight:800;margin:10px 0 2px}
+  .plan .price small{font-size:15px;color:var(--muted);font-weight:600}
+  .plan .note{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .plan ul{margin:0 0 20px;padding:0;list-style:none}
+  .plan li{padding:7px 0 7px 24px;position:relative;font-size:14px;color:var(--muted)}
+  .plan li::before{content:"✓";position:absolute;left:0;color:var(--brand2);font-weight:700}
+  .plan .btn{width:100%;justify-content:center}
+
+  /* FAQ */
+  .faq{max-width:760px;margin:0 auto}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0;margin-bottom:12px}
+  summary{cursor:pointer;padding:18px 20px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--brand2);font-weight:800}
+  details[open] summary::after{content:"–"}
+  details .ans{padding:0 20px 18px;color:var(--muted)}
+
+  /* CTA final + footer */
+  .final{text-align:center;background:linear-gradient(135deg,rgba(124,92,255,.14),rgba(47,212,196,.1));
+    border:1px solid var(--line);border-radius:22px;padding:48px 24px;margin:20px 0}
+  .final h2{font-size:clamp(24px,4vw,34px);margin:0 0 10px}
+  .final p{color:var(--muted);margin:0 0 22px}
+  footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-size:14px}
+  .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .legal{max-width:560px;font-size:12.5px;line-height:1.5}
+
+  @media(max-width:860px){
+    .navlinks,.navcta .btn-ghost{display:none}
+    .burger{display:block}
+    .grid3,.cmp,.plans{grid-template-columns:1fr}
+    .mock{grid-template-columns:repeat(2,1fr)}
+    .navlinks.open{display:flex;position:absolute;top:66px;left:0;right:0;flex-direction:column;
+      background:var(--bg2);padding:18px 20px;border-bottom:1px solid var(--line);gap:16px}
+  }
+</style>
+</head>
+<body>
+<a id="top"></a>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="#top"><span class="dot"></span>AutoReels</a>
+      <div class="navlinks" id="menu">
+        <a href="#como">Como funciona</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#precos">Preços</a>
+        <a href="#faq">Dúvidas</a>
+      </div>
+      <div class="navcta">
+        <a class="btn btn-ghost" href="#entrar">Entrar</a>
+        <a class="btn btn-main" href="#precos">Testar grátis</a>
+        <button class="burger" id="burger" aria-label="Menu">☰</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <span class="tag">Novo · 100% no navegador</span>
+    <h1>Pare de baixar, editar e postar <b>na mão</b>. Faça tudo no automático.</h1>
+    <p class="sub">Encontre os vídeos que performam, edite vários de uma vez e agende a semana inteira no Instagram — em um painel só, sem instalar nada no computador ou no celular.</p>
+    <div class="hero-cta">
+      <a class="btn btn-main" href="#precos">Começar teste grátis →</a>
+      <a class="btn btn-ghost" href="#como">▶ Ver como funciona</a>
+    </div>
+    <div class="trust">
+      <span>✓ Garantia de 7 dias</span>
+      <span>✓ Pix ou cartão</span>
+      <span>✓ Cancele quando quiser</span>
+    </div>
+    <div class="mock">
+      <div class="chip"><div class="big">1 clique</div><small>do download à publicação</small></div>
+      <div class="chip"><div class="big">Em lote</div><small>vários vídeos de uma vez</small></div>
+      <div class="chip"><div class="big">Semana</div><small>agendada de uma vez</small></div>
+      <div class="chip"><div class="big">Na nuvem</div><small>sua biblioteca organizada</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ANTES x DEPOIS -->
+<section class="block" id="como">
+  <div class="wrap">
+    <div class="head">
+      <span class="tag">Como funciona</span>
+      <h2>Sua rotina de conteúdo, antes e depois</h2>
+      <p>O mesmo trabalho que hoje toma horas e três aplicativos diferentes, feito em um lugar só.</p>
+    </div>
+    <div class="cmp">
+      <div class="col bad">
+        <h3>Do jeito manual</h3>
+        <ul>
+          <li>Horas assistindo vídeo atrás do trecho que presta</li>
+          <li>Um app pra baixar, outro pra editar, outro pra legendar</li>
+          <li>Post atrasado porque ninguém lembrou de agendar</li>
+          <li>Arquivos espalhados entre pastas e celulares</li>
+        </ul>
+      </div>
+      <div class="col good">
+        <h3>Com o AutoReels</h3>
+        <ul>
+          <li>A ferramenta destaca os melhores momentos pra você</li>
+          <li>Baixar, cortar, legendar e editar num painel só</li>
+          <li>A semana inteira agendada de uma vez</li>
+          <li>Tudo organizado na sua Biblioteca na nuvem</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECURSOS -->
+<section class="block" id="recursos">
+  <div class="wrap">
+    <div class="head">
+      <span class="tag">Recursos</span>
+      <h2>Três etapas, um fluxo só</h2>
+      <p>Encontrar, editar e publicar — cada vídeo segue sozinho de uma etapa à outra.</p>
+    </div>
+    <div class="grid3">
+      <div class="feature">
+        <div class="ico">🔎</div>
+        <h3>Encontre o que performa</h3>
+        <p>Veja métricas de desempenho antes de baixar e selecione em lote só os vídeos que valem a pena. Use com conteúdo próprio ou que você tem autorização para reutilizar.</p>
+      </div>
+      <div class="feature">
+        <div class="ico">✂️</div>
+        <h3>Edição em lote</h3>
+        <p>Aplique o mesmo estilo — template, logo, legenda e música — em vários vídeos de uma vez. Importe também os vídeos do seu computador.</p>
+      </div>
+      <div class="feature">
+        <div class="ico">📅</div>
+        <h3>Agendamento automático</h3>
+        <p>Escolha a conta e os horários; a ferramenta distribui os vídeos pela semana e publica no Instagram pela API oficial da Meta.</p>
+      </div>
+      <div class="feature">
+        <div class="ico">🗂️</div>
+        <h3>Biblioteca organizada</h3>
+        <p>Seus originais centralizados na nuvem. Cada vídeo mostra em que etapa está, do download à publicação.</p>
+      </div>
+      <div class="feature">
+        <div class="ico">💻</div>
+        <h3>No navegador</h3>
+        <p>Funciona no computador e no celular, sem instalar nada. É só abrir e usar.</p>
+      </div>
+      <div class="feature">
+        <div class="ico">🔒</div>
+        <h3>Seus dados no controle</h3>
+        <p>Cada conta tem seus dados e limites separados. Revogue conexões e exclua sua conta quando quiser.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PREÇOS -->
+<section class="block" id="precos">
+  <div class="wrap">
+    <div class="head">
+      <span class="tag">Preços</span>
+      <h2>Comece pequeno, cresça quando quiser</h2>
+      <p>Sem fidelidade. 5% de desconto no Pix. Garantia de 7 dias com dinheiro de volta.</p>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <h3>Demonstração</h3>
+        <div class="price">R$ 0 <small>/ 3 dias</small></div>
+        <div class="note">Para experimentar, sem cobrança automática.</div>
+        <ul>
+          <li>1 perfil social</li>
+          <li>Downloads limitados no teste</li>
+          <li>Editor em lote até 5 vídeos</li>
+          <li>1 GB na nuvem</li>
+        </ul>
+        <a class="btn btn-ghost" href="#entrar">Quero testar</a>
+      </div>
+      <div class="plan pop">
+        <span class="badge">Mais popular</span>
+        <h3>Start</h3>
+        <div class="price">R$ 59,90 <small>/ mês</small></div>
+        <div class="note">ou R$ 56,90 no Pix · menos de R$ 2,00 por dia</div>
+        <ul>
+          <li>2 perfis sociais</li>
+          <li>100 vídeos por mês</li>
+          <li>Editor em lote completo</li>
+          <li>Agendamento da semana</li>
+        </ul>
+        <a class="btn btn-main" href="#entrar">Assinar o Start</a>
+      </div>
+      <div class="plan">
+        <h3>Pro</h3>
+        <div class="price">R$ — <small>/ mês</small></div>
+        <div class="note">Defina o valor e os limites deste plano.</div>
+        <ul>
+          <li>Mais perfis sociais</li>
+          <li>Volume maior de vídeos</li>
+          <li>Mais espaço na nuvem</li>
+          <li>Suporte prioritário</li>
+        </ul>
+        <a class="btn btn-ghost" href="#entrar">Falar com a gente</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="block" id="faq">
+  <div class="wrap">
+    <div class="head">
+      <span class="tag">Dúvidas</span>
+      <h2>Perguntas frequentes</h2>
+    </div>
+    <div class="faq">
+      <details><summary>Preciso instalar algum programa?</summary><div class="ans">Não. Tudo funciona pelo navegador, no computador ou no celular.</div></details>
+      <details><summary>Como é a publicação no Instagram?</summary><div class="ans">Pela API oficial da Meta, usando a conexão que você mesmo autoriza. Você fica no controle das permissões e pode revogar quando quiser.</div></details>
+      <details><summary>Posso cancelar quando quiser?</summary><div class="ans">Sim, sem fidelidade. E há garantia de 7 dias com 100% do dinheiro de volta.</div></details>
+      <details><summary>Posso baixar qualquer vídeo?</summary><div class="ans">A ferramenta deve ser usada com conteúdo próprio ou com conteúdo que você tem autorização para reutilizar. Respeite os direitos autorais e as regras de cada plataforma.</div></details>
+      <details><summary>Quais formas de pagamento?</summary><div class="ans">Pix (com desconto) e cartão de crédito.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="block" id="entrar">
+  <div class="wrap">
+    <div class="final">
+      <h2>Seus perfis postando todo dia, sem você virar editor de vídeo</h2>
+      <p>Comece o teste grátis hoje. Leva poucos minutos pra configurar.</p>
+      <a class="btn btn-main" href="#precos">Começar agora →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div class="logo"><span class="dot"></span>AutoReels</div>
+    <div class="legal">
+      © <span id="ano"></span> AutoReels. Nome provisório — troque pela sua marca.<br>
+      Este produto não é afiliado ao Instagram, TikTok ou à Meta. O uso deve respeitar
+      os termos de cada plataforma e os direitos autorais do conteúdo.
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('ano').textContent = new Date().getFullYear();
+  document.getElementById('burger').addEventListener('click', function(){
+    document.getElementById('menu').classList.toggle('open');
+  });
+  document.querySelectorAll('#menu a').forEach(function(a){
+    a.addEventListener('click', function(){ document.getElementById('menu').classList.remove('open'); });
+  });
+</script>
+</body>
+</html>

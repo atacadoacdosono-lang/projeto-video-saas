@@ -1,0 +1,11 @@
+# dependências
+node_modules/
+# segredos / ambiente
+.env
+.env.local
+# sistema
+.DS_Store
+Thumbs.db
+# build
+dist/
+.next/
