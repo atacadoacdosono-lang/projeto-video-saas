@@ -118,6 +118,16 @@
   .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   .legal{max-width:560px;font-size:12.5px;line-height:1.5}
 
+  /* FORM lista de espera */
+  .lista-form{display:flex;gap:12px;max-width:520px;margin:4px auto 0;flex-wrap:wrap}
+  .lista-form input{flex:1 1 180px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;
+    font-size:15px;background:var(--card);color:var(--ink)}
+  .lista-form input:focus{outline:none;border-color:var(--brand)}
+  .lista-form .btn{flex:1 1 100%;justify-content:center}
+  .lista-ok{margin:18px auto 0;max-width:520px;color:var(--ok);font-weight:600;font-size:15px}
+  .lista-note{margin:14px 0 0;color:var(--muted);font-size:13px}
+  @media(min-width:560px){.lista-form .btn{flex:0 0 auto}}
+
   @media(max-width:860px){
     .navlinks,.navcta .btn-ghost{display:none}
     .burger{display:block}
@@ -142,7 +152,7 @@
       </div>
       <div class="navcta">
         <a class="btn btn-ghost" href="painel.html">Entrar</a>
-        <a class="btn btn-main" href="#precos">Testar grátis</a>
+        <a class="btn btn-main" href="#lista">Entrar na lista</a>
         <button class="burger" id="burger" aria-label="Menu">☰</button>
       </div>
     </nav>
@@ -152,11 +162,11 @@
 <!-- HERO -->
 <section class="hero">
   <div class="wrap">
-    <span class="tag">Novo · 100% no navegador</span>
+    <span class="tag">Em breve · entre na lista de espera</span>
     <h1>Pare de baixar, editar e postar <b>na mão</b>. Faça tudo no automático.</h1>
     <p class="sub">Encontre os vídeos que performam, edite vários de uma vez e agende a semana inteira no Instagram — em um painel só, sem instalar nada no computador ou no celular.</p>
     <div class="hero-cta">
-      <a class="btn btn-main" href="#precos">Começar teste grátis →</a>
+      <a class="btn btn-main" href="#lista">Entrar na lista de espera →</a>
       <a class="btn btn-ghost" href="#como">▶ Ver como funciona</a>
     </div>
     <div class="trust">
@@ -253,7 +263,7 @@
     <div class="head">
       <span class="tag">Preços</span>
       <h2>Comece pequeno, cresça quando quiser</h2>
-      <p>Sem fidelidade. 5% de desconto no Pix. Garantia de 7 dias com dinheiro de volta.</p>
+      <p>Preços de lançamento. Entre na lista de espera para garantir o seu — sem fidelidade, 5% de desconto no Pix e 7 dias de garantia quando abrir.</p>
     </div>
     <div class="plans">
       <div class="plan">
@@ -266,7 +276,7 @@
           <li>Editor em lote até 5 vídeos</li>
           <li>1 GB na nuvem</li>
         </ul>
-        <a class="btn btn-ghost" href="#entrar">Quero testar</a>
+        <a class="btn btn-ghost" href="#lista">Quero testar</a>
       </div>
       <div class="plan pop">
         <span class="badge">Mais popular</span>
@@ -279,7 +289,7 @@
           <li>Editor em lote completo</li>
           <li>Agendamento da semana</li>
         </ul>
-        <a class="btn btn-main" href="#entrar">Assinar o Start</a>
+        <a class="btn btn-main" href="#lista">Quero o Start</a>
       </div>
       <div class="plan">
         <h3>Pro</h3>
@@ -291,7 +301,7 @@
           <li>Mais espaço na nuvem</li>
           <li>Suporte prioritário</li>
         </ul>
-        <a class="btn btn-ghost" href="#entrar">Falar com a gente</a>
+        <a class="btn btn-ghost" href="#lista">Falar com a gente</a>
       </div>
     </div>
   </div>
@@ -314,13 +324,20 @@
   </div>
 </section>
 
-<!-- CTA FINAL -->
-<section class="block" id="entrar">
+<!-- LISTA DE ESPERA -->
+<section class="block" id="lista">
   <div class="wrap">
     <div class="final">
-      <h2>Seus perfis postando todo dia, sem você virar editor de vídeo</h2>
-      <p>Comece o teste grátis hoje. Leva poucos minutos pra configurar.</p>
-      <a class="btn btn-main" href="#precos">Começar agora →</a>
+      <span class="tag">Lista de espera</span>
+      <h2>Garanta seu lugar quando o ReelFlow abrir</h2>
+      <p>Estamos abrindo vagas aos poucos. Deixe seu nome e e-mail que a gente te chama pelo WhatsApp com acesso antecipado e preço de lançamento.</p>
+      <form id="formLista" class="lista-form">
+        <input type="text" id="nome" name="nome" placeholder="Seu nome" autocomplete="name" required>
+        <input type="email" id="email" name="email" placeholder="Seu melhor e-mail" autocomplete="email" required>
+        <button class="btn btn-main" type="submit">Entrar na lista →</button>
+      </form>
+      <p class="lista-note">Ao enviar, abre o WhatsApp com sua mensagem pronta. Sem spam — a gente só te avisa quando abrir.</p>
+      <p class="lista-ok" id="listaOk" hidden>Prontinho! Abrindo seu WhatsApp… se não abrir sozinho, <a id="waLink" href="#" target="_blank" rel="noopener" style="text-decoration:underline">clique aqui</a>.</p>
     </div>
   </div>
 </section>
@@ -343,6 +360,18 @@
   });
   document.querySelectorAll('#menu a').forEach(function(a){
     a.addEventListener('click', function(){ document.getElementById('menu').classList.remove('open'); });
+  });
+
+  // Lista de espera -> abre o WhatsApp com a mensagem pronta
+  document.getElementById('formLista').addEventListener('submit', function(e){
+    e.preventDefault();
+    var nome = document.getElementById('nome').value.trim();
+    var email = document.getElementById('email').value.trim();
+    var texto = 'Oi! Quero entrar na lista de espera do ReelFlow.\n\nNome: ' + nome + '\nE-mail: ' + email;
+    var url = 'https://wa.me/5522997363597?text=' + encodeURIComponent(texto);
+    document.getElementById('waLink').href = url;
+    document.getElementById('listaOk').hidden = false;
+    window.open(url, '_blank');
   });
 </script>
 </body>
