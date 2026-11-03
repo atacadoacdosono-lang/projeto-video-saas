@@ -21,7 +21,8 @@ de funções é:
 - [x] **Vitrine** feita (index.html)
 - [x] **Marca** definida: ReelFlow
 - [x] **Painel (maquete funcional)** feito (painel.html): navegação + fluxo importar→momentos→cortes→legendas→agenda, dados de exemplo
-- [ ] Conectar o motor real por etapas (download, IA de momentos, corte, legenda, publicação)
+- [x] **Motor v0.2** (server.js): importar arquivo/link direto + cortes em lote (por duração ou trechos, 9:16/1:1) com ffmpeg, fila e biblioteca
+- [ ] Próximas etapas do motor: IA de momentos, legendas automáticas, editor em lote, publicação
 - [ ] Cadastro de interessados (capturar e-mail) — validar demanda antes de construir.
 - [ ] Pagamento/assinatura (ex.: Mercado Pago, Stripe) ligado aos botões.
 - [ ] Painel logado (a parte grande): escolher a tecnologia (provável Next.js).

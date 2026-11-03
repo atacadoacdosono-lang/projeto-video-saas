@@ -1,0 +1,17 @@
+{
+  "name": "reelflow",
+  "version": "0.2.0",
+  "private": true,
+  "description": "ReelFlow — importar vídeos e gerar cortes em lote (motor rodando na VPS)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}

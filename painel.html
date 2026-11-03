@@ -87,6 +87,32 @@
   .bar{height:6px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}
   .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--ok))}
 
+  .prog{height:6px;background:var(--line);border-radius:4px;margin-top:12px;overflow:hidden;display:none}
+  .prog>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--ok));transition:width .2s}
+  .drop{display:block;cursor:pointer}
+  .drop.over{border-color:var(--brand);background:rgba(217,119,69,.06)}
+  .cutgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+  .cutgrid video{width:100%;max-height:460px;background:#000;border-radius:12px}
+  .tabs{display:flex;gap:6px;margin-bottom:14px}
+  .tabs button{background:var(--bg);border:1px solid var(--line);color:var(--muted);padding:8px 13px;border-radius:999px;font-size:13px;font-weight:700}
+  .tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .trecho{display:grid;grid-template-columns:1fr 1fr 1.3fr auto;gap:6px;margin-bottom:8px}
+  .trecho input{padding:8px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:0}
+  .trecho input.sel{box-shadow:0 0 0 2px var(--brand)}
+  .x{background:none;border:0;color:var(--muted);font-size:18px}
+  .vcard{cursor:pointer}
+  .thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+  .pill.err{background:rgba(192,86,74,.14);color:var(--warn)}
+  .cuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:14px}
+  .cut{background:var(--bg);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+  .cut video,.cut .ph{width:100%;aspect-ratio:9/16;background:#000;display:block;object-fit:contain}
+  .cut .ph{display:grid;place-items:center;color:#fff9;font-size:13px;background:linear-gradient(135deg,#d9c7ae,#c9b393)}
+  .cut .cb{padding:9px 10px;font-size:12.5px}
+  .cut .cb b{display:block;font-size:13px}
+  .cut .acts{display:flex;gap:6px;margin-top:7px}
+  .vazio{color:var(--muted);text-align:center;padding:40px 10px}
+  @media(max-width:820px){.cutgrid{grid-template-columns:1fr}}
+
   /* biblioteca */
   .filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
   .filters button{background:var(--card);border:1px solid var(--line);color:var(--muted);
@@ -165,7 +191,7 @@
   <a class="nav-i" data-p="editor"><span class="ic">✂</span> Editor em lote</a>
   <a class="nav-i" data-p="agenda"><span class="ic">📅</span> Agenda</a>
   <a class="nav-i" data-p="config"><span class="ic">⚙</span> Configurações</a>
-  <div class="side-foot">Plano <b>Start</b> · 68/100 vídeos<br><a href="index.html" style="color:var(--brand)">← Voltar ao site</a></div>
+  <div class="side-foot">ReelFlow <b>v0.2</b> · motor de cortes<br><a href="index.html" style="color:var(--brand)">← Voltar ao site</a></div>
 </aside>
 
 <main>
@@ -178,13 +204,13 @@
   </div>
 
   <div class="content">
-    <div class="demo-banner">🔎 Maquete de demonstração — dados de exemplo. O motor real (download, IA, publicação) será conectado por etapas.</div>
+    <div class="demo-banner" id="banner">Conectando ao servidor…</div>
 
     <!-- PAINEL -->
     <section class="page show" id="painel">
       <div class="stats">
-        <div class="stat"><div class="ic">🗂</div><div class="n">68</div><div class="l">Vídeos na biblioteca</div></div>
-        <div class="stat"><div class="ic">✂</div><div class="n">214</div><div class="l">Cortes gerados</div></div>
+        <div class="stat"><div class="ic">🗂</div><div class="n" id="st-v">–</div><div class="l">Vídeos na biblioteca</div></div>
+        <div class="stat"><div class="ic">✂</div><div class="n" id="st-c">–</div><div class="l">Cortes gerados</div></div>
         <div class="stat"><div class="ic">📅</div><div class="n">12</div><div class="l">Agendados esta semana</div></div>
         <div class="stat"><div class="ic">🚀</div><div class="n">47</div><div class="l">Publicados no mês</div></div>
       </div>
@@ -219,30 +245,58 @@
     <section class="page" id="importar">
       <div class="panelbox">
         <h2>Importar um vídeo</h2>
-        <p class="desc">Cole o link de um vídeo seu (ou autorizado) ou envie um arquivo. A IA analisa e aponta os melhores momentos.</p>
+        <p class="desc">Envie um arquivo do computador ou cole o link <b>direto</b> de um vídeo seu (ou autorizado), terminado em .mp4.</p>
         <div class="import-row">
-          <input class="url" id="urlin" placeholder="https://... ou nome do arquivo">
-          <button class="btn btn-main" onclick="analisar()">✨ Analisar momentos</button>
+          <input class="url" id="urlin" placeholder="https://.../meu-video.mp4">
+          <button class="btn btn-main" id="btnlink" onclick="importarLink()">⬇ Importar link</button>
         </div>
-        <div class="drop">⬆ Arraste um vídeo aqui ou clique para enviar<br><small>MP4 · até 10 min</small></div>
+        <label class="drop" id="drop">
+          <input type="file" id="filein" accept="video/*" style="display:none">
+          <span id="droptxt">⬆ Arraste um vídeo aqui ou clique para enviar<br><small>MP4, MOV, WEBM…</small></span>
+        </label>
+        <div class="prog" id="prog"><i id="progbar"></i></div>
+      </div>
 
-        <div class="moments" id="moments">
-          <h2 style="margin-top:22px">Melhores momentos encontrados</h2>
-          <p class="desc">Selecione os trechos e gere os cortes em lote.</p>
-          <div class="moment"><div class="score">94</div><div class="info"><b>00:12 – 00:28 · "O segredo do conforto"</b><small>Pico de retenção · fala forte</small><div class="bar"><i style="width:94%"></i></div></div><button class="btn btn-ghost btn-sm">Usar corte</button></div>
-          <div class="moment"><div class="score">88</div><div class="info"><b>01:05 – 01:19 · "Antes e depois"</b><small>Virada visual · bom gancho</small><div class="bar"><i style="width:88%"></i></div></div><button class="btn btn-ghost btn-sm">Usar corte</button></div>
-          <div class="moment"><div class="score mid">76</div><div class="info"><b>02:30 – 02:44 · "Chamada final"</b><small>Call to action claro</small><div class="bar"><i style="width:76%"></i></div></div><button class="btn btn-ghost btn-sm">Usar corte</button></div>
-          <div style="margin-top:6px"><button class="btn btn-main" onclick="toast('3 cortes enviados para a Biblioteca ✂')">Gerar os 3 cortes →</button></div>
+      <div class="panelbox" id="cortebox" style="display:none">
+        <h2 id="cortetit">Gerar cortes</h2>
+        <p class="desc" id="cortesub"></p>
+        <div class="cutgrid">
+          <video id="player" controls playsinline preload="metadata"></video>
+          <div>
+            <div class="tabs">
+              <button class="on" data-m="duracao" onclick="modoCorte(this)">Dividir em partes</button>
+              <button data-m="trechos" onclick="modoCorte(this)">Escolher trechos</button>
+            </div>
+            <div id="m-duracao">
+              <div class="opt"><label>Cada corte com (segundos)</label><input type="number" id="segs" value="30" min="3" oninput="previa()"></div>
+              <p class="desc" id="previa" style="margin-top:8px"></p>
+            </div>
+            <div id="m-trechos" style="display:none">
+              <p class="desc">Toque no vídeo onde o trecho começa e clique em <b>Início</b>; depois onde termina e clique em <b>Fim</b>.</p>
+              <div style="display:flex;gap:8px;margin-bottom:10px">
+                <button class="btn btn-ghost btn-sm" onclick="marcar('inicio')">⏵ Início = agora</button>
+                <button class="btn btn-ghost btn-sm" onclick="marcar('fim')">⏹ Fim = agora</button>
+              </div>
+              <div id="trechos"></div>
+              <button class="btn btn-ghost btn-sm" onclick="addTrecho()">+ Adicionar trecho</button>
+            </div>
+            <div class="opt" style="margin-top:14px"><label>Formato</label>
+              <select id="formato">
+                <option value="9x16">Vertical 9:16 (Reels/TikTok) — preenche a tela</option>
+                <option value="9x16-bordas">Vertical 9:16 — mostra tudo, com faixas</option>
+                <option value="1x1">Quadrado 1:1 (feed)</option>
+                <option value="original">Original (sem mudar o formato)</option>
+              </select>
+            </div>
+            <button class="btn btn-main" style="margin-top:14px" id="btngerar" onclick="gerarCortes()">✂ Gerar cortes</button>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- BIBLIOTECA -->
     <section class="page" id="biblioteca">
-      <div class="filters">
-        <button class="on">Todos</button><button>Original</button><button>Com cortes</button>
-        <button>Legendado</button><button>Na fila</button><button>Publicado</button>
-      </div>
+      <div class="panelbox" id="detalhe" style="display:none"></div>
       <div class="vids" id="vids"></div>
     </section>
 
@@ -310,21 +364,141 @@
 
   function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');
     clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
-  function analisar(){document.getElementById('moments').style.display='block';
-    toast('Análise concluída ✨');}
+  // ================= MOTOR REAL (API do servidor) =================
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`;};
+  const FORM={'9x16':'9:16','9x16-bordas':'9:16 faixas','1x1':'1:1','original':'original'};
+  function ir(p){document.querySelector(`.nav-i[data-p="${p}"]`).click();}
+  async function api(url,op){const r=await fetch(url,op);let j={};try{j=await r.json();}catch{}
+    if(!r.ok)throw new Error(j.erro||('Erro '+r.status));return j;}
 
-  // biblioteca mock
-  const vids=[
-    {t:"Bastidores da fábrica",d:"0:16",p:[["Original","done"],["Cortes 3","done"],["Legenda","now"],["Fila",""]]},
-    {t:"Colchão que não afunda",d:"0:22",p:[["Original","done"],["Cortes 2","done"],["Legenda","done"],["Publicado","done"]]},
-    {t:"Antes e depois do quarto",d:"0:19",p:[["Original","done"],["Cortes","now"],["Legenda",""],["Fila",""]]},
-    {t:"Depoimento cliente",d:"0:31",p:[["Original","done"],["Cortes 4","done"],["Legenda","done"],["Na fila","now"]]},
-    {t:"Promo dia das mães",d:"0:14",p:[["Original","done"],["Cortes 2","done"],["Legenda","done"],["Na fila","now"]]},
-    {t:"Como escolher travesseiro",d:"0:27",p:[["Original","done"],["Cortes","now"],["Legenda",""],["Fila",""]]},
-  ];
-  document.getElementById('vids').innerHTML=vids.map(v=>`
-    <div class="vcard"><div class="thumb">▶<span class="dur">${v.d}</span></div>
-    <div class="body"><b>${v.t}</b><div class="pipe">${v.p.map(s=>`<span class="pill ${s[1]}">${s[0]}</span>`).join('')}</div></div></div>`).join('');
+  let videos=[], online=false, atual=null, aberto=null, timer=null;
+
+  async function carregar(){
+    try{videos=await api('/api/videos');
+      if(!online){online=true;$('banner').innerHTML='✅ Motor conectado — importar e cortes funcionam de verdade. Editor em lote, legendas e agenda ainda são demonstração.';
+        $('banner').style.cssText='background:rgba(58,157,110,.12);border-color:rgba(58,157,110,.3);color:var(--ok)';}
+    }catch(e){online=false;$('banner').innerHTML='⚠️ Servidor não encontrado. Abra o painel pelo endereço do servidor (ex.: http://seu-servidor:3000/painel) para importar e cortar vídeos.';
+      $('banner').style.cssText='background:rgba(192,86,74,.1);border-color:rgba(192,86,74,.3);color:var(--warn)';}
+    render();
+    clearTimeout(timer);
+    if(videos.some(v=>v.cortes.some(c=>c.status==='na fila'||c.status==='processando')))timer=setTimeout(carregar,3000);
+  }
+
+  function render(){
+    const cortes=videos.flatMap(v=>v.cortes), prontos=cortes.filter(c=>c.status==='pronto').length;
+    $('st-v').textContent=videos.length; $('st-c').textContent=prontos;
+    $('vids').innerHTML=videos.length?videos.map(v=>{
+      const p=v.cortes.filter(c=>c.status==='pronto').length, f=v.cortes.filter(c=>c.status==='na fila'||c.status==='processando').length, e=v.cortes.filter(c=>c.status==='erro').length;
+      return `<div class="vcard" onclick="abrir('${v.id}')"><div class="thumb"><img src="/media/thumbs/${v.id}.jpg" alt="" onerror="this.remove()">
+        <span class="dur">${fmt(v.duracao)}</span></div>
+        <div class="body"><b>${esc(v.titulo)}</b><div class="pipe"><span class="pill done">Original</span>
+        ${p?`<span class="pill done">${p} corte${p>1?'s':''}</span>`:''}${f?`<span class="pill now">${f} na fila</span>`:''}${e?`<span class="pill err">${e} com erro</span>`:''}
+        ${!v.cortes.length?'<span class="pill">sem cortes</span>':''}</div></div></div>`;}).join('')
+      :`<div class="vazio">Nenhum vídeo ainda. <a style="color:var(--brand);font-weight:700" onclick="ir('importar')">Importe o primeiro →</a></div>`;
+    renderDetalhe();
+  }
+
+  function abrir(id){aberto=id;renderDetalhe();window.scrollTo(0,0);}
+  function renderDetalhe(){
+    const v=videos.find(x=>x.id===aberto), box=$('detalhe');
+    if(!v){box.style.display='none';return;}
+    box.style.display='block';
+    box.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:start">
+      <div><h2>${esc(v.titulo)}</h2><p class="desc">${fmt(v.duracao)} · ${v.largura}×${v.altura} · ${v.cortes.length} corte(s)</p></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-main btn-sm" onclick="prepararCorte('${v.id}')">✂ Novos cortes</button>
+        <a class="btn btn-ghost btn-sm" href="/media/originais/${v.arquivo}" download="${esc(v.titulo)}.mp4">⬇ Original</a>
+        <button class="btn btn-ghost btn-sm" onclick="apagarVideo('${v.id}')">🗑 Apagar</button>
+        <button class="btn btn-ghost btn-sm" onclick="aberto=null;renderDetalhe()">✕</button></div></div>
+      <div class="cuts">${v.cortes.length?v.cortes.map(c=>`<div class="cut">
+        ${c.status==='pronto'?`<video src="/media/cortes/${c.arquivo}" poster="/media/thumbs/${c.id}.jpg" controls preload="none" playsinline></video>`
+          :`<div class="ph">${c.status==='erro'?'⚠️ erro':c.status==='processando'?'✂ cortando…':'⏳ na fila'}</div>`}
+        <div class="cb"><b>${esc(c.nome)}</b>${fmt(c.inicio)} – ${fmt(c.fim)} · ${FORM[c.formato]||c.formato}
+        ${c.status==='erro'?`<div style="color:var(--warn);font-size:11.5px">${esc(c.erro)}</div>`:''}
+        <div class="acts">${c.status==='pronto'?`<a class="btn btn-main btn-sm" href="/media/cortes/${c.arquivo}" download="${esc(v.titulo)} - ${esc(c.nome)}.mp4">⬇ Baixar</a>`:''}
+        ${c.status!=='processando'?`<button class="btn btn-ghost btn-sm" onclick="apagarCorte('${v.id}','${c.id}')">🗑</button>`:''}</div></div></div>`).join('')
+        :'<div class="vazio">Ainda sem cortes deste vídeo.</div>'}</div>
+      ${v.cortes.some(c=>c.status==='pronto')?`<button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="baixarTodos('${v.id}')">⬇ Baixar todos os cortes prontos</button>`:''}`;
+  }
+  function baixarTodos(id){const v=videos.find(x=>x.id===id);
+    v.cortes.filter(c=>c.status==='pronto').forEach((c,i)=>setTimeout(()=>{const a=document.createElement('a');
+      a.href='/media/cortes/'+c.arquivo;a.download=`${v.titulo} - ${c.nome}.mp4`;document.body.appendChild(a);a.click();a.remove();},i*400));}
+  async function apagarVideo(id){if(!confirm('Apagar este vídeo e todos os cortes dele?'))return;
+    try{await api('/api/videos/'+id,{method:'DELETE'});aberto=null;toast('Vídeo apagado');carregar();}catch(e){toast(e.message);}}
+  async function apagarCorte(id,cid){try{await api(`/api/videos/${id}/cortes/${cid}`,{method:'DELETE'});carregar();}catch(e){toast(e.message);}}
+
+  // ---- importar ----
+  const drop=$('drop'), filein=$('filein');
+  filein.addEventListener('change',()=>filein.files[0]&&enviarArquivo(filein.files[0]));
+  ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+  drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)enviarArquivo(f);});
+
+  function enviarArquivo(f){
+    if(!online){toast('Servidor não conectado');return;}
+    const fd=new FormData();fd.append('video',f);
+    const x=new XMLHttpRequest();$('prog').style.display='block';$('progbar').style.width='0';
+    $('droptxt').innerHTML=`Enviando <b>${esc(f.name)}</b>…`;
+    x.upload.onprogress=e=>{if(e.lengthComputable){const p=e.loaded/e.total*100;$('progbar').style.width=p+'%';
+      if(p>=100)$('droptxt').innerHTML='Preparando o vídeo…';}};
+    x.onload=()=>{let j={};try{j=JSON.parse(x.responseText);}catch{}
+      fimEnvio();if(x.status>=400){toast(j.erro||'Falha no envio');return;}importado(j);};
+    x.onerror=()=>{fimEnvio();toast('Falha de conexão no envio');};
+    x.open('POST','/api/videos');x.send(fd);
+  }
+  function fimEnvio(){$('prog').style.display='none';filein.value='';
+    $('droptxt').innerHTML='⬆ Arraste um vídeo aqui ou clique para enviar<br><small>MP4, MOV, WEBM…</small>';}
+  async function importarLink(){
+    const url=$('urlin').value.trim();if(!url){toast('Cole um link primeiro');return;}
+    const b=$('btnlink');b.disabled=true;b.textContent='Baixando…';
+    try{importado(await api('/api/videos/link',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url})}));$('urlin').value='';}
+    catch(e){toast(e.message);}finally{b.disabled=false;b.textContent='⬇ Importar link';}
+  }
+  async function importado(v){toast('Vídeo importado ✅');await carregar();prepararCorte(v.id);}
+
+  // ---- cortes ----
+  let modo='duracao', campoSel=null;
+  function prepararCorte(id){
+    atual=videos.find(v=>v.id===id);if(!atual)return;
+    ir('importar');
+    $('cortebox').style.display='block';
+    $('cortetit').textContent='Gerar cortes · '+atual.titulo;
+    $('cortesub').textContent=`${fmt(atual.duracao)} · ${atual.largura}×${atual.altura}`;
+    $('player').src='/media/originais/'+atual.arquivo;
+    $('trechos').innerHTML='';addTrecho();previa();
+    $('cortebox').scrollIntoView({behavior:'smooth'});
+  }
+  function modoCorte(b){modo=b.dataset.m;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+    $('m-duracao').style.display=modo==='duracao'?'block':'none';$('m-trechos').style.display=modo==='trechos'?'block':'none';}
+  function previa(){if(!atual)return;const s=Number($('segs').value);
+    $('previa').textContent=s>=3?`Vai gerar ${Math.max(1,Math.ceil((atual.duracao-1)/s))} corte(s) de até ${s}s`:'Mínimo de 3 segundos';}
+  function addTrecho(ini='',fim=''){const d=document.createElement('div');d.className='trecho';
+    d.innerHTML=`<input placeholder="início 0:12" class="ti" value="${ini}"><input placeholder="fim 0:28" class="tf" value="${fim}"><input placeholder="nome (opcional)" class="tn"><button class="x" title="remover" onclick="this.parentNode.remove()">×</button>`;
+    d.querySelectorAll('input').forEach(i=>i.addEventListener('focus',()=>{document.querySelectorAll('.trecho input').forEach(x=>x.classList.remove('sel'));i.classList.add('sel');campoSel=i;}));
+    $('trechos').appendChild(d);return d;}
+  function marcar(qual){const t=fmt($('player').currentTime);
+    let linhas=[...document.querySelectorAll('.trecho')];
+    let alvo=qual==='inicio'?linhas.find(l=>!l.querySelector('.ti').value):linhas.find(l=>l.querySelector('.ti').value&&!l.querySelector('.tf').value);
+    if(!alvo){if(qual==='fim'){toast('Marque o início primeiro');return;}alvo=addTrecho();}
+    alvo.querySelector(qual==='inicio'?'.ti':'.tf').value=t;toast((qual==='inicio'?'Início':'Fim')+' marcado em '+t);}
+  async function gerarCortes(){
+    if(!atual)return;const formato=$('formato').value;let corpo;
+    if(modo==='duracao')corpo={modo,segundos:Number($('segs').value),formato};
+    else{const trechos=[...document.querySelectorAll('.trecho')].map(l=>({inicio:l.querySelector('.ti').value,fim:l.querySelector('.tf').value,nome:l.querySelector('.tn').value}))
+        .filter(t=>t.inicio||t.fim);
+      if(!trechos.length){toast('Adicione pelo menos um trecho');return;}corpo={modo,trechos,formato};}
+    const b=$('btngerar');b.disabled=true;
+    try{const r=await api(`/api/videos/${atual.id}/cortes`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo)});
+      toast(`${r.cortes.length} corte(s) na fila ✂`);aberto=atual.id;await carregar();ir('biblioteca');}
+    catch(e){toast(e.message);}finally{b.disabled=false;}
+  }
+
+  carregar();
+
+  // editor/agenda: ainda demonstração
+  const vids=[{t:"Bastidores da fábrica"},{t:"Colchão que não afunda"},{t:"Antes e depois do quarto"},{t:"Depoimento cliente"}];
 
   // editor pick
   const pick=document.getElementById('pick');
